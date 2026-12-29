@@ -18,6 +18,7 @@ type Adapter = *mut c_void;
 type Session = *mut c_void;
 type Guid = [u8; 16];
 
+type OpenAdapter = unsafe extern "system" fn(*const u16) -> Adapter;
 type CreateAdapter = unsafe extern "system" fn(*const u16, *const u16, *const Guid) -> Adapter;
 type CloseAdapter = unsafe extern "system" fn(Adapter);
 type StartSession = unsafe extern "system" fn(Adapter, u32) -> Session;
@@ -37,6 +38,7 @@ pub struct WintunDevice {
     // Keep the DLL loaded until after all function-backed handles are closed.
     _library: Library,
     close_adapter: CloseAdapter,
+    get_read_wait_event: GetReadWaitEvent,
     end_session: EndSession,
     receive_packet: ReceivePacket,
     release_receive_packet: ReleaseReceivePacket,
@@ -74,7 +76,14 @@ impl WintunDevice {
 
             let name: Vec<u16> = "RbxLink".encode_utf16().chain(Some(0)).collect();
             let kind: Vec<u16> = "Wintun".encode_utf16().chain(Some(0)).collect();
-            let adapter = create(name.as_ptr(), kind.as_ptr(), &ADAPTER_GUID);
+            // Reuse an existing adapter on reconnect instead of failing because
+            // the stable RbxLink adapter name is already registered.
+            let adapter = open(name.as_ptr());
+            let adapter = if adapter.is_null() {
+                create(name.as_ptr(), kind.as_ptr(), &ADAPTER_GUID)
+            } else {
+                adapter
+            };
             let adapter = NonNull::new(adapter)
                 .ok_or_else(io::Error::last_os_error)?.as_ptr();
 
@@ -87,6 +96,7 @@ impl WintunDevice {
             Ok(Self {
                 _library: library,
                 close_adapter: close,
+                get_read_wait_event: get_event,
                 end_session: end,
                 receive_packet: receive,
                 release_receive_packet: release,
@@ -96,6 +106,12 @@ impl WintunDevice {
                 adapter,
             })
         }
+    }
+
+    /// Kernel event signalled when the receive ring becomes readable.
+    /// The runtime should wait on this handle instead of polling the ring.
+    pub fn read_wait_event(&self) -> *mut c_void {
+        unsafe { (self.get_read_wait_event)(self.session) }
     }
 
     /// Returns the next IPv4/IPv6 layer-3 packet, or None when the ring is empty.
