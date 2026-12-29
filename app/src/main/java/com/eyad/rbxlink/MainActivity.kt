@@ -158,13 +158,41 @@ private fun RbxLinkApp() {
                     shape = RoundedCornerShape(19.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = if (connected) Color(0xFF202B35) else Red)
                 ) {
-                    Text(if (connected || busy) "DISCONNECT" else "CONNECT", fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp, fontSize = 14.sp)
+                    Text(if (busy) "CANCEL" else if (connected) "DISCONNECT" else "CONNECT", fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp, fontSize = 14.sp)
                 }
 
                 Spacer(Modifier.height(17.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     InfoTile("ROUTING", "Roblox only", Modifier.weight(1f))
                     InfoTile("PROTOCOL", "WARP · MASQUE", Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(Panel.copy(alpha = 0.88f))
+                        .border(1.dp, Color.White.copy(alpha = 0.055f), RoundedCornerShape(15.dp))
+                        .padding(horizontal = 15.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.size(30.dp).clip(CircleShape).background(accent.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(7.dp).clip(CircleShape).background(accent))
+                    }
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("PRIVATE GAME ROUTE", color = Color(0xFFE8ECF3), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.25.sp)
+                        Spacer(Modifier.height(3.dp))
+                        Text("Other apps stay on your normal network", color = Muted, fontSize = 11.sp)
+                    }
+                    if (busy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(17.dp),
+                            color = Red,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(if (connected) "ACTIVE" else "READY", color = accent, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    }
                 }
                 Spacer(Modifier.weight(1f))
                 Text("RBXLINK  •  PRIVATE GAME ROUTE", color = Color(0xFF596273), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.1.sp)
