@@ -81,7 +81,7 @@ class RobloxVpnService:VpnService(),MasqueServiceCallback {
                         }
                         else->sendState("CONNECTING","")
                     }
-                    delay(1000)
+                    delay(3000)
                 }
             }
         } catch(t:Throwable){android.util.Log.e("RbxLink","VPN start failed",t);sendState("ERROR",t.message ?: "Connection failed");stopTunnel();stopSelf()}
