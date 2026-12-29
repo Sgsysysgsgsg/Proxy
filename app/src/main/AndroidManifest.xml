@@ -344,7 +344,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Local socks5 and mtproto proxy server for background network routing and messenger connectivity" />
+                android:value="Roblox-specific network tunnel service" />
         </service>
 
         <service
@@ -356,7 +356,7 @@
             android:foregroundServiceType="systemExempted|specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="System-wide VPN tunnel network routing via Cloudflare Anycast" />
+                android:value="Roblox-only VPN tunnel using Cloudflare WARP MASQUE" />
             <intent-filter>
                 <action android:name="android.net.VpnService" />
             </intent-filter>

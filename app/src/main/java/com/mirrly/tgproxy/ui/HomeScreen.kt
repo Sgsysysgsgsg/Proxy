@@ -207,15 +207,8 @@ fun HomeScreen(
     val proxyMode by app.prefsManager.proxyModeFlow.collectAsState(initial = app.config.proxyMode)
     val systemVpnColors = remember { com.mirrly.tgproxy.ui.theme.VpnThemeManager.getSystemVpnPalette(context) }
 
-    var activeTab by rememberSaveable {
-        mutableStateOf(
-            if (isVpnTabActive) HomeScreenTab.VPN
-            else when (proxyMode) {
-                com.mirrly.tgproxy.core.ProxyMode.SOCKS5 -> HomeScreenTab.SOCKS5
-                com.mirrly.tgproxy.core.ProxyMode.MTPROTO -> HomeScreenTab.MTPROTO
-            }
-        )
-    }
+    // RbxLink is a dedicated Roblox VPN client: always open on the WARP tunnel.
+    var activeTab by rememberSaveable { mutableStateOf(HomeScreenTab.VPN) }
     var showEcosystemSheet by rememberSaveable { mutableStateOf(false) }
     val currentActiveTab by rememberUpdatedState(activeTab)
     val currentWorkerSwipeEnabled by rememberUpdatedState(isWorkerSwipeEnabled)
@@ -340,15 +333,9 @@ fun HomeScreen(
         }
     }
 
-    LaunchedEffect(isVpnTabActive) {
-        if (isVpnTabActive && activeTab != HomeScreenTab.VPN) {
-            activeTab = HomeScreenTab.VPN
-        } else if (!isVpnTabActive && activeTab == HomeScreenTab.VPN) {
-            activeTab = when (proxyMode) {
-                com.mirrly.tgproxy.core.ProxyMode.SOCKS5 -> HomeScreenTab.SOCKS5
-                com.mirrly.tgproxy.core.ProxyMode.MTPROTO -> HomeScreenTab.MTPROTO
-            }
-        }
+    LaunchedEffect(Unit) {
+        if (activeTab != HomeScreenTab.VPN) activeTab = HomeScreenTab.VPN
+        onVpnTabChange(true)
     }
 
     LaunchedEffect(proxyMode) {
@@ -808,26 +795,10 @@ fun HomeScreen(
                         }
                     }
 
-                    // Strictly by center: title «Mirrly» + subtle cyber version badge
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.align(Alignment.Center)
-                    ) {
-                        Text(
-                            text = "Mirrly",
-                            color = TextWhite,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 0.6.sp,
-                            textAlign = TextAlign.Center
-                        )
-                        HomeScreenVersionBadge(
-                            version = BuildConfig.VERSION_NAME,
-                            accentColor = protoColors.primary,
-                            hasUpdate = (updateInfo?.isUpdateAvailable == true) && (updateInfo?.isIgnored != true),
-                            onClick = onOpenUpdate
-                        )
+                    // Independent RbxLink identity.
+                    Column(modifier = Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Text("RbxLink", color = Color(0xFFF2F7FF), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+                        Text("ROBLOX NETWORK LINK", color = Color(0xFF8293A8), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.0.sp)
                     }
 
                     // Actions (Right) - AI Chat, Update, Settings
@@ -935,71 +906,19 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(2.dp))
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    TelegramChannelCapsuleButton(
-                        onClick = onOpenTelegramChannel
-                    )
-                    MirrlyAppsCapsuleButton(
-                        accentColor = protoColors.primary,
-                        onClick = { showEcosystemSheet = true }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(3.dp))
-
-                // =========================================================================
-                // LEVEL 2: note note note (note MTProto | SOCKS5 | VPN + note)
-                // =========================================================================
-                ProtocolSwitcherHeader(
-                    currentTab = displayTab,
-                    onSelectTab = { newTab ->
-                        val targetPage = when (newTab) {
-                            HomeScreenTab.MTPROTO -> 0
-                            HomeScreenTab.SOCKS5 -> 1
-                            HomeScreenTab.VPN -> 2
+                Spacer(modifier = Modifier.height(12.dp))
+                Surface(modifier = Modifier.fillMaxWidth(), color = Color(0xFF101A28), shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Color(0xFF243B50))) {
+                    Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Box(modifier = Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFF123B4A)), contentAlignment = Alignment.Center) {
+                            MirrlyIcon(id = R.drawable.ic_shield, contentDescription = null, tint = Color(0xFF56D6E7), modifier = Modifier.size(19.dp))
                         }
-                        if (pagerState.currentPage != targetPage) {
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(targetPage)
-                            }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("ROBLOX-ONLY ROUTING", color = Color(0xFFEAF4FF), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.0.sp)
+                            Text("WARP MASQUE • AUTOMATIC NETWORK", color = Color(0xFF8FA5B9), fontSize = 9.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.55.sp)
                         }
-                    },
-                    activeWorker = activeWorker,
-                    activeWorkerMtproto = activeWorkerMtproto,
-                    activeWorkerSocks5 = activeWorkerSocks5,
-                    protoColors = protoColors,
-                    vpnColors = effectiveVpnColors,
-                    isSwitching = isSwitching,
-                    onSwitchProtocol = { target ->
-                        switchProtocol(target)
-                    },
-                    onOpenWorkerManager = onOpenWorkerManager,
-                    uplinkMode = uplinkMode,
-                    vpnUplinkMode = vpnUplinkMode,
-                    warpProfile = warpProfile,
-                    onOpenUplinkState = { showUplinkStateDialog = true },
-                    onOpenVpnInfo = {
-                        if (com.mirrly.tgproxy.service.masque.VpnEngineBridge.USE_MASQUE_PRIMARY) {
-                            showMasqueAccountSheet = true
-                        } else {
-                            showVpnServerSelectorSheet = true
-                        }
-                    },
-                    useWorkerMtproto = useWorkerMtproto,
-                    socks5UplinkMode = socks5UplinkMode,
-                    pagerProgress = pagerProgress.value,
-                    showRonButton = isRonButtonEnabled,
-                    isRonCelebrating = isRonCelebrating,
-                    onRonClick = {
-                        ronTriggerNonce++
-                    },
-                    onRonOriginPositioned = { origin ->
-                        ronOriginInRoot = origin
+                        Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF56D6A0)))
                     }
-                )
+                }
             }
         },
         containerColor = Color.Transparent
@@ -1097,7 +1016,7 @@ fun HomeScreen(
 
             HorizontalPager(
                 state = pagerState,
-                userScrollEnabled = isInteractive && isHomeModeSwipeEnabled,
+                userScrollEnabled = false,
                 modifier = Modifier
                     .fillMaxSize()
                     .onGloballyPositioned { coords ->

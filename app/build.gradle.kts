@@ -27,7 +27,7 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
-        manifestPlaceholders["appLabel"] = "Mirrly TG Proxy"
+        manifestPlaceholders["appLabel"] = "RbxLink"
         if (singleAbiProp != null) {
             ndk {
                 abiFilters += activeAbis
@@ -101,7 +101,7 @@ android {
                 logger.warn("WARNING: Release keystore is not configured. Falling back to debug signing for non-release build task.")
                 signingConfigs.getByName("debug")
             }
-            manifestPlaceholders["appLabel"] = "Mirrly TG Proxy"
+            manifestPlaceholders["appLabel"] = "RbxLink"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -112,7 +112,7 @@ android {
             applicationIdSuffix = ".beta"
             versionNameSuffix = "-beta"
             matchingFallbacks += listOf("release")
-            manifestPlaceholders["appLabel"] = "Mirrly (Beta)"
+            manifestPlaceholders["appLabel"] = "RbxLink Beta"
             signingConfig = if (isReleaseSigningConfigured) {
                 signingConfigs.getByName("release")
             } else {
@@ -123,7 +123,7 @@ android {
             if (isReleaseSigningConfigured) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            manifestPlaceholders["appLabel"] = "Mirrly (Debug)"
+            manifestPlaceholders["appLabel"] = "RbxLink Debug"
         }
     }
 
@@ -174,7 +174,7 @@ android {
         outputs.all {
             val output = this as? com.android.build.gradle.internal.api.BaseVariantOutputImpl
             val abi = output?.getFilter("ABI") ?: "universal"
-            output?.outputFileName = "MTGP [$vName+$vCode] [$abi].apk"
+            output?.outputFileName = "RbxLink [$vName+$vCode] [$abi].apk"
         }
     }
 }
