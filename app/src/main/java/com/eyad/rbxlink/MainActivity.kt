@@ -198,77 +198,100 @@ private fun RbxLinkApp() {
 
 @Composable
 private fun WarpToggleVisual(connected: Boolean, busy: Boolean) {
-    val accent = if (connected) Green else Red
-    val knobOffset by animateDpAsState(
-        targetValue = if (connected) 154.dp else 8.dp,
-        animationSpec = spring(dampingRatio = 0.78f, stiffness = 190f),
-        label = "vpn-toggle-position"
+    val accent = Color(0xFF00C8FF)
+    val pulse = rememberInfiniteTransition(label = "portal-orb-pulse")
+    val phase by pulse.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing)),
+        label = "orb-phase"
+    )
+    val breathe by pulse.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.045f,
+        animationSpec = infiniteRepeatable(tween(1500, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "orb-breathe"
     )
     val glow by animateFloatAsState(
-        targetValue = if (connected) 0.24f else if (busy) 0.18f else 0.07f,
-        animationSpec = tween(650),
-        label = "vpn-toggle-glow"
+        targetValue = if (connected) 1f else if (busy) 0.62f else 0.20f,
+        animationSpec = tween(800),
+        label = "orb-glow"
     )
-    val pulse = rememberInfiniteTransition(label = "vpn-toggle-pulse")
-    val pulseScale by pulse.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.08f,
-        animationSpec = infiniteRepeatable(tween(1700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "vpn-toggle-scale"
-    )
-    Box(Modifier.fillMaxWidth().height(190.dp), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.size(width = 286.dp, height = 140.dp)
-                .scale(pulseScale)
-                .clip(RoundedCornerShape(80.dp))
-                .background(accent.copy(alpha = glow))
-                .blur(34.dp)
-        )
-        Canvas(Modifier.size(width = 310.dp, height = 170.dp)) {
-            drawRoundRect(
-                color = Color.White.copy(alpha = 0.045f),
-                style = Stroke(width = 1.dp.toPx()),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+    Box(
+        Modifier.fillMaxWidth().height(270.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val cx = size.width / 2f
+            val cy = size.height / 2f
+            val radius = size.minDimension * 0.235f
+            val halo = radius * (2.15f + 0.12f * breathe)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(accent.copy(alpha = 0.27f * glow), accent.copy(alpha = 0.07f * glow), Color.Transparent),
+                    center = Offset(cx, cy),
+                    radius = halo
+                ),
+                radius = halo,
+                center = Offset(cx, cy)
+            )
+            // Three expanding signal waves, matching Portal Play's orb motion.
+            for (i in 0..2) {
+                val progress = (phase + i / 3f) % 1f
+                val waveRadius = radius * (1.18f + progress * 1.08f)
+                drawCircle(
+                    color = accent.copy(alpha = (1f - progress) * 0.48f * glow),
+                    radius = waveRadius,
+                    center = Offset(cx, cy),
+                    style = Stroke(width = 1.5.dp.toPx())
+                )
+            }
+            drawCircle(
+                color = Color(0xFF141A27),
+                radius = radius * 1.08f,
+                center = Offset(cx, cy)
+            )
+            drawCircle(
+                color = accent.copy(alpha = if (connected) 0.95f else 0.42f),
+                radius = radius * 1.08f,
+                center = Offset(cx, cy),
+                style = Stroke(width = 2.2.dp.toPx())
             )
             if (busy || connected) {
+                val sweep = if (busy) 105f else 65f
                 drawArc(
-                    brush = Brush.sweepGradient(listOf(Color.Transparent, accent.copy(alpha = 0.08f), accent, Color.Transparent)),
-                    startAngle = -35f,
-                    sweepAngle = 105f,
+                    brush = Brush.sweepGradient(
+                        listOf(Color.Transparent, accent.copy(alpha = 0.12f), accent, Color.Transparent),
+                        center = Offset(cx, cy)
+                    ),
+                    startAngle = phase * 360f,
+                    sweepAngle = sweep,
                     useCenter = false,
-                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                    topLeft = Offset(cx - radius * 1.08f, cy - radius * 1.08f),
+                    size = androidx.compose.ui.geometry.Size(radius * 2.16f, radius * 2.16f),
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
         }
         Box(
-            Modifier.size(width = 270.dp, height = 112.dp)
-                .clip(RoundedCornerShape(70.dp))
-                .background(Brush.horizontalGradient(listOf(Color(0xFF171D28), Color(0xFF24202A), Color(0xFF171D28))))
-                .border(1.dp, accent.copy(alpha = if (connected) 0.42f else 0.16f), RoundedCornerShape(70.dp))
+            Modifier.size(116.dp)
+                .scale(breathe)
+                .shadow(
+                    elevation = if (connected) 30.dp else 18.dp,
+                    shape = CircleShape,
+                    ambientColor = accent.copy(alpha = 0.30f * glow),
+                    spotColor = accent.copy(alpha = 0.38f * glow)
+                )
+                .clip(CircleShape)
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color(0xFF263449), Color(0xFF111927), Color(0xFF090E18))
+                    )
+                )
+                .border(1.dp, accent.copy(alpha = 0.55f * glow), CircleShape),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                Modifier.offset(x = knobOffset, y = 8.dp)
-                    .size(96.dp)
-                    .shadow(22.dp, CircleShape, ambientColor = accent.copy(alpha = 0.25f), spotColor = accent.copy(alpha = 0.30f))
-                    .clip(CircleShape)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(Color(0xFFFFFFFF), Color(0xFFE8EAF0), Color(0xFFBFC5D0))
-                        )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                RobloxMark(Modifier.size(37.dp), Color(0xFF171B24))
-            }
-            Text(
-                text = if (connected) "ON" else "OFF",
-                modifier = Modifier.align(if (connected) Alignment.CenterStart else Alignment.CenterEnd)
-                    .padding(horizontal = 27.dp),
-                color = Color.White.copy(alpha = 0.78f),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 2.sp
-            )
+            RobloxMark(Modifier.size(48.dp), if (connected) Color.White else Color(0xFF8490A2))
         }
     }
 }
