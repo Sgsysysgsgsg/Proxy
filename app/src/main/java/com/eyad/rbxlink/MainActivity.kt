@@ -111,25 +111,7 @@ private fun RbxLinkApp() {
 
                 Spacer(Modifier.weight(1f))
 
-                Box(Modifier.size(292.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(230.dp).scale(breathe).clip(CircleShape).background(accent.copy(alpha = glow)).blur(66.dp))
-                    Canvas(Modifier.size(278.dp)) {
-                        drawCircle(Color.White.copy(alpha = 0.045f), style = Stroke(1.dp.toPx()))
-                        drawCircle(Color.White.copy(alpha = 0.035f), radius = size.minDimension * 0.39f, style = Stroke(1.dp.toPx()))
-                        rotate(orbit) {
-                            drawArc(Brush.sweepGradient(listOf(Color.Transparent, accent.copy(alpha = 0.05f), accent, Color.Transparent)), 205f, 78f, false, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
-                            drawCircle(accent, 4.dp.toPx(), Offset(center.x, center.y - size.minDimension * 0.5f))
-                        }
-                        rotate(reverseOrbit) {
-                            drawArc(Brush.sweepGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.03f), Color.White.copy(alpha = 0.42f), Color.Transparent)), 25f, 52f, false, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
-                        }
-                    }
-                    Box(Modifier.size(190.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFF281923), Color(0xFF141923), Ink))).border(1.dp, accent.copy(alpha = if (connected) 0.42f else 0.18f), CircleShape), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(142.dp).clip(RoundedCornerShape(40.dp)).background(Brush.linearGradient(listOf(Color(0xFF32121F), Color(0xFF171923), Color(0xFF29111B)))), contentAlignment = Alignment.Center) {
-                            RobloxMark(Modifier.size(78.dp), Color(0xFFF2F4F8))
-                        }
-                    }
-                }
+                WarpToggleVisual(connected = connected, busy = busy)
 
                 Spacer(Modifier.height(25.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -209,6 +191,84 @@ private fun RbxLinkApp() {
                     titleContentColor = Color.White
                 )
             }
+        }
+    }
+}
+
+
+@Composable
+private fun WarpToggleVisual(connected: Boolean, busy: Boolean) {
+    val accent = if (connected) Green else Red
+    val knobOffset by animateDpAsState(
+        targetValue = if (connected) 154.dp else 8.dp,
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = 190f),
+        label = "vpn-toggle-position"
+    )
+    val glow by animateFloatAsState(
+        targetValue = if (connected) 0.24f else if (busy) 0.18f else 0.07f,
+        animationSpec = tween(650),
+        label = "vpn-toggle-glow"
+    )
+    val pulse = rememberInfiniteTransition(label = "vpn-toggle-pulse")
+    val pulseScale by pulse.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(tween(1700, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "vpn-toggle-scale"
+    )
+    Box(Modifier.fillMaxWidth().height(190.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(width = 286.dp, height = 140.dp)
+                .scale(pulseScale)
+                .clip(RoundedCornerShape(80.dp))
+                .background(accent.copy(alpha = glow))
+                .blur(34.dp)
+        )
+        Canvas(Modifier.size(width = 310.dp, height = 170.dp)) {
+            drawRoundRect(
+                color = Color.White.copy(alpha = 0.045f),
+                style = Stroke(width = 1.dp.toPx()),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+            )
+            if (busy || connected) {
+                drawArc(
+                    brush = Brush.sweepGradient(listOf(Color.Transparent, accent.copy(alpha = 0.08f), accent, Color.Transparent)),
+                    startAngle = -35f,
+                    sweepAngle = 105f,
+                    useCenter = false,
+                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+        }
+        Box(
+            Modifier.size(width = 270.dp, height = 112.dp)
+                .clip(RoundedCornerShape(70.dp))
+                .background(Brush.horizontalGradient(listOf(Color(0xFF171D28), Color(0xFF24202A), Color(0xFF171D28))))
+                .border(1.dp, accent.copy(alpha = if (connected) 0.42f else 0.16f), RoundedCornerShape(70.dp))
+        ) {
+            Box(
+                Modifier.offset(x = knobOffset, y = 8.dp)
+                    .size(96.dp)
+                    .shadow(22.dp, CircleShape, ambientColor = accent.copy(alpha = 0.25f), spotColor = accent.copy(alpha = 0.30f))
+                    .clip(CircleShape)
+                    .background(
+                        Brush.radialGradient(
+                            listOf(Color(0xFFFFFFFF), Color(0xFFE8EAF0), Color(0xFFBFC5D0))
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                RobloxMark(Modifier.size(37.dp), Color(0xFF171B24))
+            }
+            Text(
+                text = if (connected) "ON" else "OFF",
+                modifier = Modifier.align(if (connected) Alignment.CenterStart else Alignment.CenterEnd)
+                    .padding(horizontal = 27.dp),
+                color = Color.White.copy(alpha = 0.78f),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 2.sp
+            )
         }
     }
 }
