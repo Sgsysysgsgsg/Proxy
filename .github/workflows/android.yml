@@ -2,7 +2,7 @@ name: Android CI & Engine Verification
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, rbxlink-redesign ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -146,6 +146,6 @@ jobs:
         uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: mirrly-proxy-release-apks
+          name: rbxlink-android-apks
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: ignore
