@@ -1,0 +1,39 @@
+name: Windows Desktop Build
+
+on:
+  push:
+    branches: [ main, feature/windows-desktop-client ]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/windows-desktop.yml"
+  pull_request:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/windows-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows x64 desktop preview
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish single-file EXE
+        run: dotnet publish desktop/ProxyDesktop.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o artifacts/windows-x64
+
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Proxy-Windows-x64-preview
+          path: artifacts/windows-x64/ProxyDesktop.exe
+          if-no-files-found: error
