@@ -1,0 +1,3 @@
+[submodule "third_party/Mirrly-TG-Proxy"]
+	path = third_party/Mirrly-TG-Proxy
+	url = https://github.com/MirrlyDev/Mirrly-TG-Proxy.git
