@@ -147,8 +147,6 @@ private fun RbxLinkApp() {
                         fontWeight = FontWeight.Medium
                     )
                 }
-                Spacer(Modifier.height(12.dp))
-                Text("Cloudflare WARP", color = Color(0xFF687386), fontSize = 12.sp, letterSpacing = 0.8.sp)
             }
         }
     }
