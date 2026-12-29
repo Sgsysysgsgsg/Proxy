@@ -57,6 +57,10 @@ impl WintunDevice {
             .map_err(|e| io::Error::new(io::ErrorKind::NotFound, format!("Unable to load wintun.dll: {e}")))?;
 
         unsafe {
+            let open: OpenAdapter = *library.get(b"WintunOpenAdapter\0")
+                .map_err(|e| io::Error::other(e.to_string()))?;
+            let get_event: GetReadWaitEvent = *library.get(b"WintunGetReadWaitEvent\0")
+                .map_err(|e| io::Error::other(e.to_string()))?;
             let create: CreateAdapter = *library.get(b"WintunCreateAdapter\0")
                 .map_err(|e| io::Error::other(e.to_string()))?;
             let close: CloseAdapter = *library.get(b"WintunCloseAdapter\0")
