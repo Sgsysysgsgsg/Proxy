@@ -19,7 +19,7 @@ class RobloxVpnService:VpnService(),MasqueServiceCallback {
     @Volatile private var monitor:MasquePhysicalNetworkMonitor?=null
     @Volatile private var tun:ParcelFileDescriptor?=null
     private var telemetry:Job?=null
-    override fun onCreate(){super.onCreate();createChannel();val cm=getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager;monitor=MasquePhysicalNetworkMonitor(cm){g->MasqueNativeEngine.nativeNotifyNetworkChanged(g);MasqueNativeEngine.nativeRequestRecovery()};monitor?.start()}
+    override fun onCreate(){super.onCreate();createChannel();val cm=getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager;monitor=MasquePhysicalNetworkMonitor(cm){g->MasqueNativeEngine.nativeNotifyNetworkChanged(g)};monitor?.start()}
     override fun onStartCommand(i:Intent?,flags:Int,id:Int):Int {
         when(i?.action){ACTION_STOP->{stopTunnel();stopSelf();return START_NOT_STICKY};else->{startForeground(NOTIF_ID,notification("Connecting to Roblox"));scope.launch{startTunnel()};return START_NOT_STICKY}}
     }
@@ -38,8 +38,11 @@ class RobloxVpnService:VpnService(),MasqueServiceCallback {
             val b=Builder().setSession("RbxLink").setMtu(1280).setBlocking(false)
             monitor?.currentUnderlyingNetwork()?.let { if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.LOLLIPOP_MR1) b.setUnderlyingNetworks(arrayOf(it)) }
             b.addAddress(InetAddress.getByName(v4),32)
-            runCatching{b.addAddress(InetAddress.getByName(v6),128)}
+            b.addAddress(InetAddress.getByName(v6),128)
             b.addDnsServer("1.1.1.1")
+            b.addDnsServer("1.0.0.1")
+            b.addDnsServer(InetAddress.getByName("2606:4700:4700::1111"))
+            b.addDnsServer(InetAddress.getByName("2606:4700:4700::1001"))
             b.addRoute("0.0.0.0",0)
             b.addRoute("::",0)
             b.addAllowedApplication("com.roblox.client")
