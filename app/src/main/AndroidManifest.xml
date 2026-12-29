@@ -2,6 +2,7 @@
     <application
         android:allowBackup="false"
         android:label="RbxLink"
+        android:icon="@drawable/ic_rbxlink"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity
