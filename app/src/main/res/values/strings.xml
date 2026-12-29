@@ -128,7 +128,7 @@
     <string name="action_close">Закрыть</string>
     <string name="action_copy">Копировать</string>
     <string name="action_done">Готово</string>
-    <string name="action_connect">Подключить Telegram</string>
+    <string name="action_connect">Connect</string>
     <string name="action_disconnect">Отключить</string>
     <string name="action_settings">Настройки</string>
     <string name="action_back">Назад</string>
@@ -141,8 +141,8 @@
     <string name="status_disconnecting">ОТКЛЮЧЕНИЕ...</string>
 
     <!-- Notifications -->
-    <string name="notification_channel_name">Служба прокси Mirrly</string>
-    <string name="notification_channel_desc">Уведомления фоновой службы прокси Mirrly TG Proxy</string>
+    <string name="notification_channel_name">RbxLink connection</string>
+    <string name="notification_channel_desc">Connection status and background activity</string>
     <string name="notification_proxy_running">Прокси активен</string>
 
     <string name="exit_press_again">Нажмите еще раз для выхода</string>

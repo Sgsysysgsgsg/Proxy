@@ -724,201 +724,53 @@ fun HomeScreen(
                 // =========================================================================
                 // LEVEL 1: Top row (~38-40 dp, verticalAlignment = CenterVertically)
                 // =========================================================================
-                Box(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(38.dp),
-                    contentAlignment = Alignment.Center
+                        .height(56.dp)
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    // Navigation Icons (Left) - Logs, History, SleepTimer
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(1.dp),
-                        modifier = Modifier.align(Alignment.CenterStart)
-                    ) {
-                        // 1. Logs (Diagnostics)
-                        IconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onOpenLogs()
-                            },
-                            modifier = Modifier.size(36.dp)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(Color(0xFF172536)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            MirrlyIcon(
-                                id = R.drawable.ic_logs,
-                                contentDescription = stringResource(R.string.content_desc_logs),
-                                tint = TextWhite,
-                                modifier = Modifier.size(19.dp)
-                            )
+                            Text("R", color = Color(0xFF65D5E5), fontSize = 21.sp, fontWeight = FontWeight.Black)
                         }
-
-                        // 2. Session History (Statistics sessions)
-                        IconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onOpenHistory()
-                            },
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            MirrlyIcon(
-                                id = R.drawable.ic_history,
-                                contentDescription = stringResource(R.string.content_desc_session_history),
-                                tint = TextWhite,
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
-
-                        // 3. Sleep Timer (Management time note)
-                        IconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                showSleepTimerDialog = true
-                            },
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.TopEnd) {
-                                MirrlyIcon(
-                                    id = R.drawable.ic_timer,
-                                    contentDescription = stringResource(R.string.content_desc_sleep_timer),
-                                    tint = if (timerState.isActive) protoColors.primary else TextWhite,
-                                    modifier = Modifier.size(19.dp)
-                                )
-                                if (timerState.isActive) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(6.dp)
-                                            .clip(CircleShape)
-                                            .background(protoColors.primary)
-                                    )
-                                }
-                            }
-                        }
+                        Text(
+                            text = "RbxLink",
+                            color = Color(0xFFF2F6FC),
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.4).sp
+                        )
                     }
-
-                    // Independent RbxLink identity.
-                    Column(modifier = Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Text("RbxLink", color = Color(0xFFF2F7FF), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
-                        Text("ROBLOX NETWORK LINK", color = Color(0xFF8293A8), fontSize = 8.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.0.sp)
-                    }
-
-                    // Actions (Right) - AI Chat, Update, Settings
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(1.dp),
-                        modifier = Modifier.align(Alignment.CenterEnd)
+                    IconButton(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onOpenSettings()
+                        },
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(13.dp))
+                            .background(Color(0xFF111B28))
                     ) {
-                        // 0. Cyber Snake (Autonomous AI Neural Engine & VFX)
-                        IconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onOpenSnake()
-                            },
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Canvas(modifier = Modifier.size(18.dp)) {
-                                val dotRadius = 1.35.dp.toPx()
-                                val centerY = size.height / 2f
-                                // 3 snake body dots with primary protocol gradient
-                                drawCircle(
-                                    color = protoColors.primary.copy(alpha = 0.45f),
-                                    radius = dotRadius,
-                                    center = Offset(size.width * 0.16f, centerY)
-                                )
-                                drawCircle(
-                                    color = protoColors.primary.copy(alpha = 0.8f),
-                                    radius = dotRadius * 1.15f,
-                                    center = Offset(size.width * 0.38f, centerY)
-                                )
-                                drawCircle(
-                                    color = TextWhite, // Head core
-                                    radius = dotRadius * 1.3f,
-                                    center = Offset(size.width * 0.60f, centerY)
-                                )
-                                // 1 quantum food dot ahead
-                                drawCircle(
-                                    color = Color(0xFFFFB703),
-                                    radius = dotRadius * 1.25f,
-                                    center = Offset(size.width * 0.86f, centerY)
-                                )
-                            }
-                        }
-
-                        // 1. AI Chat (Gemini Neural Network)
-                        IconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onOpenAiChat()
-                            },
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            MirrlyIcon(
-                                id = R.drawable.ic_ai_chat,
-                                contentDescription = stringResource(R.string.content_desc_ai_chat),
-                                tint = TextWhite,
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
-
-                        // 2. Update Center (note note)
-                        val hasUpdate = (updateInfo?.isUpdateAvailable == true) && (updateInfo?.isIgnored != true)
-                        IconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onOpenUpdate()
-                            },
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.TopEnd) {
-                                MirrlyIcon(
-                                    id = R.drawable.ic_refresh,
-                                    contentDescription = stringResource(R.string.content_desc_updates),
-                                    tint = if (hasUpdate) Color(0xFFFFB703) else TextWhite,
-                                    modifier = Modifier.size(19.dp)
-                                )
-                                if (hasUpdate) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(6.5.dp)
-                                            .clip(CircleShape)
-                                            .background(Color(0xFFFFB703))
-                                    )
-                                }
-                            }
-                        }
-
-                        // 6. Settings (note)
-                        IconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onOpenSettings()
-                            },
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            MirrlyIcon(
-                                id = R.drawable.ic_settings,
-                                contentDescription = stringResource(R.string.action_settings),
-                                tint = TextWhite,
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
+                        MirrlyIcon(
+                            id = R.drawable.ic_settings,
+                            contentDescription = stringResource(R.string.action_settings),
+                            tint = Color(0xFFB7C5D5),
+                            modifier = Modifier.size(19.dp)
+                        )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(2.dp))
 
-                Spacer(modifier = Modifier.height(12.dp))
-                Surface(modifier = Modifier.fillMaxWidth(), color = Color(0xFF101A28), shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Color(0xFF243B50))) {
-                    Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(modifier = Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFF123B4A)), contentAlignment = Alignment.Center) {
-                            MirrlyIcon(id = R.drawable.ic_shield, contentDescription = null, tint = Color(0xFF56D6E7), modifier = Modifier.size(19.dp))
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("ROBLOX-ONLY ROUTING", color = Color(0xFFEAF4FF), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.0.sp)
-                            Text("WARP MASQUE • AUTOMATIC NETWORK", color = Color(0xFF8FA5B9), fontSize = 9.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.55.sp)
-                        }
-                        Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF56D6A0)))
-                    }
-                }
             }
         },
         containerColor = Color.Transparent
