@@ -122,7 +122,7 @@ private fun RbxLinkApp() {
                 }
                 Spacer(Modifier.height(10.dp))
                 AnimatedContent(targetState = state, label = "connection-subtitle") { current ->
-                    Text(when (current) { "CONNECTED" -> "WARP MASQUE tunnel is active"; "CONNECTING" -> "Negotiating secure Cloudflare route…"; "ERROR" -> error.ifBlank { "Unable to establish the tunnel" }; else -> "Your Roblox connection, privately routed" }, color = Muted, fontSize = 13.sp)
+                    Text(when (current) { "CONNECTED" -> "WARP MASQUE tunnel is active"; "CONNECTING" -> "Negotiating secure Cloudflare route…"; "ERROR" -> error.ifBlank { "Unable to establish the tunnel" }; else -> "Your device traffic, privately routed" }, color = Muted, fontSize = 13.sp)
                 }
 
                 Spacer(Modifier.height(31.dp))
@@ -145,7 +145,7 @@ private fun RbxLinkApp() {
 
                 Spacer(Modifier.height(17.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    InfoTile("ROUTING", "Roblox only", Modifier.weight(1f))
+                    InfoTile("ROUTING", "All apps", Modifier.weight(1f))
                     InfoTile("PROTOCOL", "WARP · MASQUE", Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(12.dp))
@@ -162,9 +162,9 @@ private fun RbxLinkApp() {
                     }
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("PRIVATE GAME ROUTE", color = Color(0xFFE8ECF3), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.25.sp)
+                        Text("FULL DEVICE ROUTE", color = Color(0xFFE8ECF3), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.25.sp)
                         Spacer(Modifier.height(3.dp))
-                        Text("Other apps stay on your normal network", color = Muted, fontSize = 11.sp)
+                        Text("All apps use Cloudflare WARP", color = Muted, fontSize = 11.sp)
                     }
                     if (busy) {
                         CircularProgressIndicator(
@@ -177,7 +177,7 @@ private fun RbxLinkApp() {
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Text("RBXLINK  •  PRIVATE GAME ROUTE", color = Color(0xFF596273), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.1.sp)
+                Text("RBXLINK  •  FULL DEVICE VPN", color = Color(0xFF596273), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.1.sp)
                 Spacer(Modifier.height(12.dp))
             }
 
@@ -185,7 +185,7 @@ private fun RbxLinkApp() {
                 AlertDialog(
                     onDismissRequest = { settings = false },
                     title = { Text("Connection settings") },
-                    text = { Text("Routing: Roblox only\nProtocol: Cloudflare WARP MASQUE\nTransport: Automatic (HTTP/3 with fallback)\n\nOther apps continue using your normal connection.", color = Muted) },
+                    text = { Text("Routing: Full device tunnel\nProtocol: Cloudflare WARP MASQUE\nTransport: Automatic (HTTP/3 with fallback)\n\nAll apps except RbxLink use the WARP tunnel.", color = Muted) },
                     confirmButton = { TextButton(onClick = { settings = false }) { Text("Close") } },
                     containerColor = Panel,
                     titleContentColor = Color.White
