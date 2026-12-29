@@ -50,7 +50,9 @@ class RobloxVpnService:VpnService(),MasqueServiceCallback {
             b.addDnsServer(InetAddress.getByName("2606:4700:4700::1001"))
             b.addRoute("0.0.0.0",0)
             b.addRoute("::",0)
-            b.addAllowedApplication("com.roblox.client")
+            // Match Mirrly's full-tunnel behavior: route every app through WARP,
+            // excluding only RbxLink itself to avoid routing the VPN controller into its own TUN.
+            b.addDisallowedApplication(packageName)
             tun=b.establish() ?: throw IllegalStateException("Android did not create the VPN interface")
             val config="""{"transport":"auto","tlsFingerprint":"chrome155","congestionControl":"cubic","ipPolicy":"auto","mtu":1280,"allowLan":false,"dnsMode":"standard"}"""
             val code=MasqueNativeEngine.nativeStartSession(json!!,config,tun!!.fd,this)
