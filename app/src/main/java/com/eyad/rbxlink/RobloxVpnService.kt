@@ -8,6 +8,7 @@ import android.net.VpnService
 import android.os.Build
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import com.mirrly.tgproxy.service.masque.*
 import kotlinx.coroutines.*
 import java.net.InetAddress
@@ -19,12 +20,15 @@ class RobloxVpnService:VpnService(),MasqueServiceCallback {
     @Volatile private var monitor:MasquePhysicalNetworkMonitor?=null
     @Volatile private var tun:ParcelFileDescriptor?=null
     private var telemetry:Job?=null
+    private var startJob:Job?=null
     override fun onCreate(){super.onCreate();createChannel();val cm=getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager;monitor=MasquePhysicalNetworkMonitor(cm){g->MasqueNativeEngine.nativeNotifyNetworkChanged(g)};monitor?.start()}
     override fun onStartCommand(i:Intent?,flags:Int,id:Int):Int {
-        when(i?.action){ACTION_STOP->{stopTunnel();stopSelf();return START_NOT_STICKY};else->{startForeground(NOTIF_ID,notification("Connecting to Roblox"));scope.launch{startTunnel()};return START_NOT_STICKY}}
+        when(i?.action){ACTION_STOP->{stopTunnel();stopSelf();return START_NOT_STICKY};else->{startForeground(NOTIF_ID,notification("Connecting to Roblox"));startJob?.cancel();startJob=scope.launch{startTunnel()};return START_NOT_STICKY}}
     }
     private suspend fun startTunnel(){
         try {
+            monitor?.start()
+            val sessionStartedAt = SystemClock.elapsedRealtime()
             var json=MasqueIdentityStore.loadIdentityJson(this)
             var info=json?.let{MasqueNativeEngine.inspectIdentity(it)}
             if(json==null||info?.ok!=true){
@@ -33,8 +37,9 @@ class RobloxVpnService:VpnService(),MasqueServiceCallback {
                 json=info.identityJson
                 if(!MasqueIdentityStore.saveIdentityJson(this,json!!)) throw IllegalStateException("Could not securely save WARP identity")
             }
-            val v4=info.ipv4 ?: "172.16.0.2"
-            val v6=info.ipv6 ?: "2606:4700:110:8000::2"
+            val v4=info.ipv4?.takeIf { it.isNotBlank() } ?: throw IllegalStateException("WARP identity did not provide an assigned IPv4 address")
+            val v6=info.ipv6?.takeIf { it.isNotBlank() } ?: throw IllegalStateException("WARP identity did not provide an assigned IPv6 address")
+            android.util.Log.i("RbxLink","WARP assigned interface addresses: IPv4=$v4 IPv6=$v6")
             val b=Builder().setSession("RbxLink").setMtu(1280).setBlocking(false)
             monitor?.currentUnderlyingNetwork()?.let { if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.LOLLIPOP_MR1) b.setUnderlyingNetworks(arrayOf(it)) }
             b.addAddress(InetAddress.getByName(v4),32)
@@ -57,7 +62,21 @@ class RobloxVpnService:VpnService(),MasqueServiceCallback {
                     val s=MasqueNativeEngine.getStatus()
                     when(s.phase){
                         "connected"->sendState("CONNECTED","")
-                        "error","disconnected"->{if(s.phase=="error") sendState("ERROR",s.errorMessage ?: s.errorCode ?: "Tunnel error"); stopTunnel();stopSelf();break}
+                        "error"->{
+                            val message=s.errorMessage ?: s.errorCode ?: "MASQUE tunnel error"
+                            android.util.Log.e("RbxLink","MASQUE engine error: \${s.errorCode} $message")
+                            sendState("ERROR",message)
+                            stopTunnel();stopSelf();break
+                        }
+                        "disconnected"->{
+                            if(SystemClock.elapsedRealtime()-sessionStartedAt>5000L){
+                                val message=s.errorMessage ?: s.errorCode ?: "MASQUE disconnected during startup"
+                                android.util.Log.e("RbxLink",message)
+                                sendState("ERROR",message)
+                                stopTunnel();stopSelf();break
+                            }
+                            sendState("CONNECTING","")
+                        }
                         else->sendState("CONNECTING","")
                     }
                     delay(1000)
@@ -65,7 +84,7 @@ class RobloxVpnService:VpnService(),MasqueServiceCallback {
             }
         } catch(t:Throwable){android.util.Log.e("RbxLink","VPN start failed",t);sendState("ERROR",t.message ?: "Connection failed");stopTunnel();stopSelf()}
     }
-    private fun stopTunnel(){telemetry?.cancel();telemetry=null;MasqueNativeEngine.nativeStopSession();runCatching{tun?.close()};tun=null;monitor?.stop();sendState("DISCONNECTED","")}
+    private fun stopTunnel(){startJob?.cancel();startJob=null;telemetry?.cancel();telemetry=null;MasqueNativeEngine.nativeStopSession();runCatching{tun?.close()};tun=null;monitor?.stop();sendState("DISCONNECTED","")}
     override fun onDestroy(){destroyed.set(true);stopTunnel();scope.cancel();super.onDestroy()}
     override fun onRevoke(){stopTunnel();stopSelf();super.onRevoke()}
     override fun onBind(intent:Intent?):IBinder?=super.onBind(intent)
