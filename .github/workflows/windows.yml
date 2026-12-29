@@ -1,0 +1,26 @@
+name: RbxLink Windows
+on:
+  push:
+    branches: [ rbxlink-native ]
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-ui:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build and publish Windows UI shell
+        run: dotnet publish windows/RbxLink.Windows/RbxLink.Windows.csproj -c Release -r win-x64 --self-contained true -o artifacts/RbxLink-Windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RbxLink-Windows-UI-shell
+          path: artifacts/RbxLink-Windows/**
+          if-no-files-found: error
