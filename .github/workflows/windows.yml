@@ -24,3 +24,11 @@ jobs:
           name: RbxLink-Windows-UI-shell
           path: artifacts/RbxLink-Windows/**
           if-no-files-found: error
+  check-native-adapter:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Check Wintun adapter boundary
+        run: cargo check --manifest-path windows/native/Cargo.toml --target x86_64-pc-windows-msvc
