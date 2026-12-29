@@ -64,7 +64,7 @@ class RobloxVpnService:VpnService(),MasqueServiceCallback {
                         "connected"->sendState("CONNECTED","")
                         "error"->{
                             val message=s.errorMessage ?: s.errorCode ?: "MASQUE tunnel error"
-                            android.util.Log.e("RbxLink","MASQUE engine error: \${s.errorCode} $message")
+                            android.util.Log.e("RbxLink","MASQUE engine error: ${s.errorCode} $message")
                             sendState("ERROR",message)
                             stopTunnel();stopSelf();break
                         }
