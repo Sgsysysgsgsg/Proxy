@@ -127,25 +127,34 @@ jobs:
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
 
-      - name: Verify Alignment and Print SHA-256 Hashes
+      - name: Verify APKs and Print SHA-256 Hashes
         run: |
-          echo "============================================="
-          echo "Generated Release APKs SHA-256 Checksums"
-          echo "============================================="
-          if [ -d "app/build/outputs/apk/release" ]; then
-            sha256sum app/build/outputs/apk/release/*.apk
-            ZIPALIGN="$(find "$ANDROID_HOME/build-tools" -type f -name zipalign | sort -V | tail -n 1 || true)"
-            if [ -n "$ZIPALIGN" ]; then
-              for apk in app/build/outputs/apk/release/*.apk; do
-                "$ZIPALIGN" -c -P 16 4 "$apk"
-              done
-            fi
+          if [ -f "release.jks" ]; then
+            APK_DIR="app/build/outputs/apk/release"
+          else
+            APK_DIR="app/build/outputs/apk/debug"
+          fi
+          shopt -s nullglob
+          APKS=("$APK_DIR"/*.apk)
+          if [ ${#APKS[@]} -eq 0 ]; then
+            echo "ERROR: No APK files found in $APK_DIR" >&2
+            exit 1
+          fi
+          echo "APK output directory: $APK_DIR"
+          sha256sum "${APKS[@]}"
+          ZIPALIGN="$(find "$ANDROID_HOME/build-tools" -type f -name zipalign | sort -V | tail -n 1 || true)"
+          if [ -n "$ZIPALIGN" ]; then
+            for apk in "${APKS[@]}"; do
+              "$ZIPALIGN" -c -P 16 4 "$apk"
+            done
           fi
 
-      - name: Upload Release APKs Artifacts
+      - name: Upload RbxLink APK Artifact
         uses: actions/upload-artifact@v4
         if: success()
         with:
           name: rbxlink-android-apks
-          path: app/build/outputs/apk/release/*.apk
-          if-no-files-found: ignore
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
